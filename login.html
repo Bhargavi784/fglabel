@@ -45,32 +45,33 @@
             <p>Access your operational workspace</p>
           </div>
         </div>
-        <form id="loginForm" class="form-grid" novalidate>
+        <form id="loginForm" class="form-grid" method="POST" action="login_process.php" novalidate>
           <label class="field">
             <span>Username</span>
-            <input type="text" id="loginUsername" placeholder="Enter username" required>
+            <input type="text" id="loginUsername" name="username" placeholder="Enter Username" required>
             <small class="error-text"></small>
           </label>
           <label class="field">
             <span>Password</span>
             <div class="password-wrap">
-              <input type="password" id="loginPassword" placeholder="Enter password" required>
+              <input type="password" id="loginPassword" name="password" placeholder="Enter Password" required>
               <button type="button" class="ghost-icon" data-toggle-password="#loginPassword" aria-label="Show password">Show</button>
             </div>
             <small class="error-text"></small>
           </label>
           <label class="field">
             <span>Role</span>
-            <select id="loginRole" required>
-              <option value="">Select role</option>
-              <option value="quality">Quality Inspector</option>
-              <option value="stores">Store Supervisor</option>
-              <option value="dispatch">Dispatch Supervisor</option>
-              <option value="manager">Manager</option>
-              <option value="admin">Admin</option>
+            <select id="loginRole" name="role_id" required>
+              <option value="">Select Role</option>
+              <option value="1">Quality Inspector</option>
+              <option value="2">Store Supervisor</option>
+              <option value="3">Dispatch Supervisor</option>
+              <option value="4">Manager</option>
+              <option value="5">Admin</option>
             </select>
             <small class="error-text"></small>
           </label>
+          <div id="loginErrorMessage" class="error-text" aria-live="polite"></div>
           <button type="submit" class="btn btn-primary btn-block">
             <span class="btn-label">Login</span>
             <span class="spinner" aria-hidden="true"></span>

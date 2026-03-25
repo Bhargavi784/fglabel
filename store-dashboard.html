@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Store Dashboard | FG Label Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="app-shell-body store-dashboard-page">
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="brand-mark">FG</div>
+        <div class="brand-copy">
+          <h1>FG Label Management System</h1>
+          <p>Traceability, stores receipt, and dispatch control</p>
+        </div>
+      </div>
+      <nav class="top-nav">
+        <button class="nav-link active" data-store-page="store-dashboard.html"><i data-lucide="layout-dashboard"></i><span>Store Dashboard</span></button>
+        <button class="nav-link" data-store-page="store-scan.html"><i data-lucide="scan-line"></i><span>Scan QR Code</span></button>
+        <button class="nav-link" data-role-only="quality"><i data-lucide="tag"></i><span>Create Label</span></button>
+        <button class="nav-link" data-role-only="dispatch"><i data-lucide="truck"></i><span>Delivery Note</span></button>
+        <button class="nav-link" data-role-only="manager"><i data-lucide="bar-chart-3"></i><span>Reports</span></button>
+        <button class="nav-link" data-role-only="admin"><i data-lucide="shield-check"></i><span>Admin Panel</span></button>
+      </nav>
+      <div class="header-actions">
+        <div class="user-meta">
+          <span id="topUserName" class="user-pill">Vikas Mehta</span>
+          <span id="topUserRole" class="role-badge">Store Supervisor</span>
+        </div>
+        <a class="btn btn-secondary" href="login.html">Logout</a>
+      </div>
+    </header>
+
+    <div class="main-panel">
+      <header class="topbar">
+        <div>
+          <p class="section-kicker">Stores Control Center</p>
+          <h2>Store Dashboard</h2>
+        </div>
+      </header>
+
+      <main class="content">
+        <section class="app-section active">
+          <div class="metrics-grid metrics-grid-half">
+            <article class="metric-card">
+              <div class="metric-top"><span class="metric-icon"><i data-lucide="calendar-days"></i></span><span>Today Scanned</span></div>
+              <strong id="storeMetricToday">0</strong>
+              <small>Labels scanned into store today</small>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top"><span class="metric-icon"><i data-lucide="boxes"></i></span><span>Overall Scanned</span></div>
+              <strong id="storeMetricOverall">0</strong>
+              <small>Total labels scanned into store</small>
+            </article>
+          </div>
+
+          <div class="dashboard-grid dashboard-grid-single">
+            <article class="card">
+              <div class="card-head"><div><h3>Scanned Labels</h3><p>Latest store scans sorted by most recent scan time</p></div></div>
+              <div class="table-card compact">
+                <table>
+                  <thead><tr><th>QR Code</th><th>Company Name</th><th>Item Name</th><th>Quantity</th><th>Scan Time</th></tr></thead>
+                  <tbody id="storeScannedListBody"></tbody>
+                </table>
+                <div class="empty-state" id="storeScannedEmptyState"><div class="empty-illustration"></div><p>No store scans available yet.</p></div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="script.js"></script>
+</body>
+</html>

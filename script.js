@@ -1,5 +1,6 @@
 const storageKeys = { session: "fg-session", labels: "fg-labels", production: "fg-production", delivery: "fg-delivery", cancelled: "fg-cancelled" };
 const roleMap = { quality: "Quality Inspector", stores: "Store Supervisor", dispatch: "Dispatch Supervisor", manager: "Manager", admin: "Admin" };
+const roleIdMap = { 1: "quality", 2: "stores", 3: "dispatch", 4: "manager", 5: "admin" };
 const demoUsers = [
   { userId: 1, fullName: "Rahul Sharma", username: "rahul.qc", role: "quality" },
   { userId: 2, fullName: "Vikas Mehta", username: "vikas.store", role: "stores" },
@@ -41,9 +42,9 @@ const getCurrentUserDetails = () => {
 
 const seedData = {
   labels: [
-    { LabelId: 1, QRCode: "QR123", PartId: 101, Quantity: 24, ManufacturingDate: todayIso(), CreatedByUserId: 1, CancelledByUserId: null, CancelledDateTime: null, CustomerName: "Tata Motors", CreatedDateTime: `${todayIso()}T09:20:15`, PartName: "Control Arm Assembly", PartCode: "FGX12045", BPCode: "BP-3401", status: "shopfloor", qr: "QR123", customerName: "Tata Motors", itemName: "Control Arm Assembly", itemCode: "FGX12045", bpCode: "BP-3401", quantity: 24, checkedBy: "Rahul Sharma", manufacturingDate: todayIso(), createdAt: `${todayIso()}T09:20:15` },
-    { LabelId: 2, QRCode: "QR124", PartId: 201, Quantity: 18, ManufacturingDate: todayIso(), CreatedByUserId: 1, CancelledByUserId: 1, CancelledDateTime: `${todayIso()}T14:10:00`, CustomerName: "Mahindra Auto", CreatedDateTime: `${todayIso()}T10:11:42`, PartName: "Bracket Set", PartCode: "FGZ22091", BPCode: "BP-2250", status: "cancelled", qr: "QR124", customerName: "Mahindra Auto", itemName: "Bracket Set", itemCode: "FGZ22091", bpCode: "BP-2250", quantity: 18, checkedBy: "Rahul Sharma", manufacturingDate: todayIso(), createdAt: `${todayIso()}T10:11:42` },
-    { LabelId: 3, QRCode: "QR125", PartId: 301, Quantity: 12, ManufacturingDate: "2026-03-24", CreatedByUserId: 1, CancelledByUserId: null, CancelledDateTime: null, CustomerName: "Ashok Leyland", CreatedDateTime: "2026-03-24T16:31:07", PartName: "Drive Housing", PartCode: "FGH33011", BPCode: "BP-4128", status: "stores", qr: "QR125", customerName: "Ashok Leyland", itemName: "Drive Housing", itemCode: "FGH33011", bpCode: "BP-4128", quantity: 12, checkedBy: "Rahul Sharma", manufacturingDate: "2026-03-24", createdAt: "2026-03-24T16:31:07" }
+    { LabelId: 1, QRCode: "QR123", PartId: 101, Quantity: 24, ManufacturingDate: todayIso(), CreatedByUserId: 1, CancelledByUserId: null, CancelledDateTime: null, CustomerName: "Tata Motors", CreatedDateTime: `${todayIso()}T09:20:15`, PartName: "Control Arm Assembly", PartCode: "FGX12045", BPCode: "BP-3401", status: "shopfloor", qr: "QR123", customerName: "Tata Motors", itemName: "Control Arm Assembly", itemCode: "FGX12045", bpCode: "BP-3401", quantity: 24, checkedBy: "Rahul Sharma", manufacturingDate: todayIso(), createdAt: `${todayIso()}T09:20:15`, isscannedinstore: 0, storescandatetime: null },
+    { LabelId: 2, QRCode: "QR124", PartId: 201, Quantity: 18, ManufacturingDate: todayIso(), CreatedByUserId: 1, CancelledByUserId: 1, CancelledDateTime: `${todayIso()}T14:10:00`, CustomerName: "Mahindra Auto", CreatedDateTime: `${todayIso()}T10:11:42`, PartName: "Bracket Set", PartCode: "FGZ22091", BPCode: "BP-2250", status: "cancelled", qr: "QR124", customerName: "Mahindra Auto", itemName: "Bracket Set", itemCode: "FGZ22091", bpCode: "BP-2250", quantity: 18, checkedBy: "Rahul Sharma", manufacturingDate: todayIso(), createdAt: `${todayIso()}T10:11:42`, isscannedinstore: 1, storescandatetime: `${todayIso()}T12:05:00` },
+    { LabelId: 3, QRCode: "QR125", PartId: 301, Quantity: 12, ManufacturingDate: "2026-03-24", CreatedByUserId: 1, CancelledByUserId: null, CancelledDateTime: null, CustomerName: "Ashok Leyland", CreatedDateTime: "2026-03-24T16:31:07", PartName: "Drive Housing", PartCode: "FGH33011", BPCode: "BP-4128", status: "stores", qr: "QR125", customerName: "Ashok Leyland", itemName: "Drive Housing", itemCode: "FGH33011", bpCode: "BP-4128", quantity: 12, checkedBy: "Rahul Sharma", manufacturingDate: "2026-03-24", createdAt: "2026-03-24T16:31:07", isscannedinstore: 1, storescandatetime: "2026-03-24T18:15:00" }
   ],
   production: [{ qr: "QR124", itemCode: "FGZ22091", quantity: 18, timestamp: "2026-03-24T10:11:42", generatedBy: "Rahul Sharma" }],
   delivery: [{ vehicleNumber: "MH12AB1234", supervisorName: "Neha Verma", qr: "QR124", itemCode: "FGZ22091", quantity: 18, timestamp: "2026-03-24T10:11:42", status: "loaded" }],
@@ -105,16 +106,24 @@ function handleLoginPage() {
     const username = $("#loginUsername");
     const password = $("#loginPassword");
     const role = $("#loginRole");
+    const errorMessage = $("#loginErrorMessage");
     const button = form.querySelector('button[type="submit"]');
     const valid = [validateField(username, "Username is required."), validateField(password, "Password is required."), validateField(role, "Please choose a role.")].every(Boolean);
-    if (!valid) return showToast("Please correct the highlighted login fields.", "error");
+    if (errorMessage) errorMessage.textContent = "";
+    if (!valid) {
+      if (errorMessage) errorMessage.textContent = "Please correct the highlighted login fields.";
+      return showToast("Please correct the highlighted login fields.", "error");
+    }
     setButtonLoading(button, true);
     setTimeout(() => {
       setButtonLoading(button, false);
-      const matchedUser = demoUsers.find((entry) => entry.username === username.value.trim()) || demoUsers.find((entry) => entry.role === role.value) || demoUsers[0];
-      setSession({ userId: matchedUser.userId, fullName: matchedUser.fullName, username: matchedUser.username, role: role.value });
-      showToast(`Opening ${roleMap[role.value]} workspace for ${matchedUser.fullName}.`, "success");
-      window.location.href = role.value === "quality" ? "dashboard.html" : "dashboard.html";
+      const selectedRole = roleIdMap[role.value];
+      const matchedUser = demoUsers.find((entry) => entry.username === username.value.trim()) || demoUsers.find((entry) => entry.role === selectedRole) || demoUsers[0];
+      setSession({ userId: matchedUser.userId, fullName: matchedUser.fullName, username: matchedUser.username, role: selectedRole, roleId: Number(role.value) });
+      showToast(`Opening ${roleMap[selectedRole]} workspace for ${matchedUser.fullName}.`, "success");
+      if (selectedRole === "quality") window.location.href = "dashboard.html";
+      else if (selectedRole === "stores") window.location.href = "store-dashboard.html";
+      else window.location.href = "dashboard.html";
     }, 800);
   });
 }
@@ -136,7 +145,9 @@ function handleRegisterPage() {
       setButtonLoading(button, false);
       setSession({ userId: Date.now(), fullName: fullName.value.trim(), username: username.value.trim(), role: role.value });
       showToast(`Opening ${roleMap[role.value]} workspace for ${fullName.value.trim()}.`, "success");
-      window.location.href = role.value === "quality" ? "dashboard.html" : "dashboard.html";
+      if (role.value === "quality") window.location.href = "dashboard.html";
+      else if (role.value === "stores") window.location.href = "store-dashboard.html";
+      else window.location.href = "dashboard.html";
     }, 800);
   });
 }
@@ -347,18 +358,73 @@ function updateDashboardMetrics() {
   setMetric("metricOverallCancelled", myLabels.filter((entry) => entry.CancelledDateTime).length);
 }
 
-function renderCompanySummary() {
+function cancelExistingLabel(qrCode) {
+  const currentUser = getCurrentUserDetails();
+  const cancelled = getData("cancelled");
+  cancelled.unshift({ qr: qrCode, date: todayIso(), reason: "User cancelled label", count: 1 });
+  setData("cancelled", cancelled);
+  setData("labels", getData("labels").map((entry) => {
+    const entryQr = entry.qr || entry.QRCode;
+    if (entryQr !== qrCode) return entry;
+    return {
+      ...entry,
+      CancelledByUserId: currentUser.userId,
+      CancelledDateTime: new Date().toISOString(),
+      status: "cancelled"
+    };
+  }));
+}
+
+function renderLabelStatusSummary() {
   const currentUser = getCurrentUserDetails();
   const myLabels = getData("labels").filter((entry) => entry.CreatedByUserId === currentUser.userId);
-  const grouped = Object.values(myLabels.reduce((acc, entry) => {
-    const companyName = entry.CustomerName || entry.customerName || "Unknown Customer";
-    acc[companyName] = acc[companyName] || { companyName, totalLabels: 0, cancelledLabels: 0, latestDate: entry.CreatedDateTime || entry.createdAt || "" };
-    acc[companyName].totalLabels += 1;
-    if (entry.CancelledDateTime) acc[companyName].cancelledLabels += 1;
-    if (new Date(entry.CreatedDateTime || entry.createdAt || 0) > new Date(acc[companyName].latestDate || 0)) acc[companyName].latestDate = entry.CreatedDateTime || entry.createdAt || "";
-    return acc;
-  }, {}));
-  renderRows("companySummaryBody", grouped, (row) => `<tr><td>${row.companyName}</td><td>${row.totalLabels}</td><td>${row.cancelledLabels}</td><td>${formatDateOnly(row.latestDate)}</td></tr>`, "companySummaryEmptyState");
+  const rows = myLabels
+    .sort((a, b) => new Date(b.CreatedDateTime || b.createdAt || 0) - new Date(a.CreatedDateTime || a.createdAt || 0))
+    .map((entry) => {
+      const qrCode = entry.QRCode || entry.qr || "--";
+      const createdDate = entry.CreatedDateTime || entry.createdAt || entry.ManufacturingDate || entry.manufacturingDate || "";
+      const reachedStore = Number(entry.isscannedinstore ?? 0) === 1;
+      const isCancelled = Boolean(entry.CancelledDateTime);
+      return {
+        labelId: entry.LabelId || entry.labelid || "--",
+        qrCode,
+        createdDate,
+        reachedStore,
+        isCancelled
+      };
+    });
+  renderRows(
+    "labelStatusSummaryBody",
+    rows,
+    (row) => `<tr>
+      <td>${row.labelId}</td>
+      <td>${formatDateTime(row.createdDate)}</td>
+      <td>${row.reachedStore || row.isCancelled ? `<span class="soft-tag">${row.isCancelled ? "Cancelled" : "In Store"}</span>` : `<button type="button" class="btn btn-danger summary-action-btn" data-cancel-label="${row.qrCode}">Cancel Label</button>`}</td>
+    </tr>`,
+    "labelStatusSummaryEmptyState"
+  );
+}
+
+function bindLabelStatusActions() {
+  const summaryBody = $("#labelStatusSummaryBody");
+  if (!summaryBody || summaryBody.dataset.bound === "true") return;
+  summaryBody.dataset.bound = "true";
+  summaryBody.addEventListener("click", (event) => {
+    const trigger = event.target.closest("[data-cancel-label]");
+    if (!trigger) return;
+    const qrCode = trigger.dataset.cancelLabel;
+    openConfirmModal({
+      title: "Cancel Label",
+      message: "This label has not reached the store yet. Do you want to cancel it?",
+      onConfirm: () => {
+        cancelExistingLabel(qrCode);
+        updateDashboardMetrics();
+        renderLabelStatusSummary();
+        renderReports();
+        showToast("Label cancelled successfully.", "warning");
+      }
+    });
+  });
 }
 
 function openConfirmModal({ title, message, onConfirm }) {
@@ -387,6 +453,97 @@ function bindQualityNav(session) {
       window.location.href = link.dataset.qualityPage;
     });
   });
+}
+
+function bindStoreNav(session) {
+  if (session.role !== "stores") return;
+  $$("[data-store-page]").forEach((link) => {
+    link.style.display = "inline-flex";
+    link.addEventListener("click", () => {
+      window.location.href = link.dataset.storePage;
+    });
+  });
+}
+
+function isSameDay(value, compareDate = new Date()) {
+  if (!value) return false;
+  return new Date(value).toDateString() === compareDate.toDateString();
+}
+
+function getStoreLabelRows() {
+  return getData("labels").map((label) => ({
+    labelid: label.labelid ?? label.LabelId,
+    qrcode: label.qrcode ?? label.QRCode ?? label.qr,
+    partid: label.partid ?? label.PartId,
+    quantity: label.quantity ?? label.Quantity,
+    customername: label.customername ?? label.CustomerName,
+    partname: label.partname ?? label.PartName ?? label.itemName,
+    isscannedinstore: Number(label.isscannedinstore ?? 0),
+    storescandatetime: label.storescandatetime ?? null
+  }));
+}
+
+function getStoreSummary() {
+  const rows = getStoreLabelRows();
+  return {
+    today: rows.filter((row) => row.isscannedinstore === 1 && isSameDay(row.storescandatetime)).length,
+    overall: rows.filter((row) => row.isscannedinstore === 1).length
+  };
+}
+
+function getScannedStoreRows() {
+  return getStoreLabelRows()
+    .filter((row) => row.isscannedinstore === 1 && row.storescandatetime)
+    .sort((a, b) => new Date(b.storescandatetime) - new Date(a.storescandatetime));
+}
+
+function renderStoreDashboard() {
+  const summary = getStoreSummary();
+  const todayNode = $("#storeMetricToday");
+  const overallNode = $("#storeMetricOverall");
+  if (todayNode) todayNode.textContent = summary.today;
+  if (overallNode) overallNode.textContent = summary.overall;
+  renderRows("storeScannedListBody", getScannedStoreRows(), (row) => `<tr><td>${row.qrcode}</td><td>${row.customername}</td><td>${row.partname}</td><td>${row.quantity}</td><td>${formatDateTime(row.storescandatetime)}</td></tr>`, "storeScannedEmptyState");
+}
+
+function renderStoreScanResults() {
+  renderRows("storeScanResultBody", getScannedStoreRows(), (row) => `<tr><td>${row.qrcode}</td><td>${row.customername}</td><td>${row.partname}</td><td>${row.quantity}</td><td>${formatDateTime(row.storescandatetime)}</td></tr>`, "storeScanEmptyState");
+}
+
+function saveStoreScan(qrCode) {
+  let foundLabel = null;
+  const updated = getData("labels").map((label) => {
+    const currentQr = label.qrcode ?? label.QRCode ?? label.qr;
+    if (currentQr !== qrCode) return label;
+    const scanTime = new Date().toISOString();
+    foundLabel = { ...label, isscannedinstore: 1, storescandatetime: scanTime, status: "stores" };
+    return foundLabel;
+  });
+  setData("labels", updated);
+  return foundLabel;
+}
+
+function handleStoreScanSubmit(value) {
+  const qrCode = value.trim();
+  if (!qrCode) {
+    showToast("Enter or scan a QR code first.", "error");
+    return false;
+  }
+  const label = getStoreLabelRows().find((row) => row.qrcode === qrCode);
+  if (!label) {
+    showToast("Invalid QR Code", "error");
+    return false;
+  }
+  if (label.isscannedinstore === 1) {
+    showToast("QR already scanned before", "warning");
+    return false;
+  }
+  saveStoreScan(qrCode);
+  renderStoreDashboard();
+  renderStoreScanResults();
+  renderReports();
+  showToast("QR scanned successfully.", "success");
+  return true;
 }
 
 function bindDashboardSummaryTabs() {
@@ -419,7 +576,8 @@ function handleDashboardPage() {
   renderDeliveryTable();
   renderReports();
   updateDashboardMetrics();
-  renderCompanySummary();
+  renderLabelStatusSummary();
+  bindLabelStatusActions();
 }
 
 function handleCreateLabelPage() {
@@ -521,6 +679,152 @@ function handleCreateLabelPage() {
   $("#printPreviewBtn")?.addEventListener("click", () => window.print());
 }
 
+function handleStoreDashboardPage() {
+  if (!document.body.classList.contains("store-dashboard-page")) return;
+  const session = getSession() || { userId: 2, fullName: "Vikas Mehta", username: "vikas.store", role: "stores" };
+  if (!getSession()) setSession(session);
+  if ($("#topUserName")) $("#topUserName").textContent = session.fullName;
+  if ($("#topUserRole")) $("#topUserRole").textContent = roleMap[session.role];
+  bindStoreNav(session);
+  $$("[data-role-only]").forEach((link) => { if (link.dataset.roleOnly !== session.role) link.style.display = "none"; });
+  renderStoreDashboard();
+}
+
+function handleStoreScanPage() {
+  if (!document.body.classList.contains("store-scan-page")) return;
+  const session = getSession() || { userId: 2, fullName: "Vikas Mehta", username: "vikas.store", role: "stores" };
+  if (!getSession()) setSession(session);
+  if ($("#topUserName")) $("#topUserName").textContent = session.fullName;
+  if ($("#topUserRole")) $("#topUserRole").textContent = roleMap[session.role];
+  bindStoreNav(session);
+  $$("[data-role-only]").forEach((link) => { if (link.dataset.roleOnly !== session.role) link.style.display = "none"; });
+
+  const modal = $("#storeScanModal");
+  const input = $("#qrInput");
+  const video = $("#storeCameraVideo");
+  const status = $("#storeCameraStatus");
+  let stream = null;
+  let scanFrameId = null;
+  let detector = null;
+  let scannerBusy = false;
+  let detectionSupported = false;
+
+  const setScannerStatus = (message) => {
+    if (status) status.textContent = message;
+  };
+  const stopCamera = () => {
+    if (scanFrameId) {
+      cancelAnimationFrame(scanFrameId);
+      scanFrameId = null;
+    }
+    if (stream) {
+      stream.getTracks().forEach((track) => track.stop());
+      stream = null;
+    }
+    if (video) video.srcObject = null;
+    scannerBusy = false;
+  };
+  const processScannedValue = (qrValue) => {
+    if (!qrValue || scannerBusy) return;
+    scannerBusy = true;
+    if (input) input.value = qrValue;
+    const success = handleStoreScanSubmit(qrValue);
+    if (success) {
+      closeModal();
+      return;
+    }
+    scannerBusy = false;
+  };
+  const scanVideoFrame = async () => {
+    if (!video || !detector || video.readyState < 2 || scannerBusy) {
+      scanFrameId = requestAnimationFrame(scanVideoFrame);
+      return;
+    }
+    try {
+      const barcodes = await detector.detect(video);
+      const qrMatch = barcodes.find((entry) => entry.rawValue);
+      if (qrMatch?.rawValue) {
+        processScannedValue(qrMatch.rawValue);
+        return;
+      }
+    } catch (error) {
+      setScannerStatus("Live scan is active, but QR detection is not available on this browser.");
+      return;
+    }
+    scanFrameId = requestAnimationFrame(scanVideoFrame);
+  };
+  const startCamera = async () => {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setScannerStatus("Camera access is not supported on this browser. Use manual QR entry.");
+      return;
+    }
+    try {
+      detectionSupported = "BarcodeDetector" in window;
+      detector = detectionSupported ? new window.BarcodeDetector({ formats: ["qr_code"] }) : null;
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: { ideal: "environment" }
+        },
+        audio: false
+      });
+      if (video) {
+        video.srcObject = stream;
+        await video.play();
+      }
+      if (detectionSupported) {
+        setScannerStatus("Camera is live. Point it at a QR code.");
+      } else {
+        setScannerStatus("Camera is live, but automatic QR detection is not supported on this browser. Use manual QR entry after viewing the code.");
+      }
+      scannerBusy = false;
+      if (detectionSupported) scanFrameId = requestAnimationFrame(scanVideoFrame);
+    } catch (error) {
+      const isSecureContextIssue = window.isSecureContext === false;
+      if (isSecureContextIssue) {
+        setScannerStatus("Camera needs a secure page. Open this on localhost or HTTPS to use the webcam.");
+      } else {
+        setScannerStatus("Camera permission was blocked or unavailable. Use manual QR entry.");
+      }
+    }
+  };
+  const closeModal = () => {
+    stopCamera();
+    modal?.classList.remove("open");
+    modal?.setAttribute("aria-hidden", "true");
+    if (input) input.value = "";
+    setScannerStatus("Camera will start when the scan window opens.");
+  };
+  const openModal = () => {
+    modal?.classList.add("open");
+    modal?.setAttribute("aria-hidden", "false");
+    input?.focus();
+    startCamera();
+  };
+
+  $("#showScanInputBtn")?.addEventListener("click", () => {
+    openModal();
+  });
+  $("#closeStoreScanModalBtn")?.addEventListener("click", closeModal);
+  modal?.addEventListener("click", (event) => {
+    if (event.target === modal) closeModal();
+  });
+  $("#submitQrBtn")?.addEventListener("click", () => {
+    const success = handleStoreScanSubmit(input?.value || "");
+    if (success) closeModal();
+    else input?.focus();
+  });
+  input?.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    const success = handleStoreScanSubmit(input.value || "");
+    if (success) closeModal();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && modal?.classList.contains("open")) closeModal();
+  });
+  renderStoreScanResults();
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initStorage();
   bindPasswordToggles();
@@ -528,5 +832,7 @@ document.addEventListener("DOMContentLoaded", () => {
   handleRegisterPage();
   handleDashboardPage();
   handleCreateLabelPage();
+  handleStoreDashboardPage();
+  handleStoreScanPage();
   if (window.lucide?.createIcons) window.lucide.createIcons();
 });

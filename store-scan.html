@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Store Scan | FG Label Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="app-shell-body store-scan-page">
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="brand-mark">FG</div>
+        <div class="brand-copy">
+          <h1>FG Label Management System</h1>
+          <p>Traceability, stores receipt, and dispatch control</p>
+        </div>
+      </div>
+      <nav class="top-nav">
+        <button class="nav-link" data-store-page="store-dashboard.html"><i data-lucide="layout-dashboard"></i><span>Store Dashboard</span></button>
+        <button class="nav-link active" data-store-page="store-scan.html"><i data-lucide="scan-line"></i><span>Scan QR Code</span></button>
+        <button class="nav-link" data-role-only="quality"><i data-lucide="tag"></i><span>Create Label</span></button>
+        <button class="nav-link" data-role-only="dispatch"><i data-lucide="truck"></i><span>Delivery Note</span></button>
+        <button class="nav-link" data-role-only="manager"><i data-lucide="bar-chart-3"></i><span>Reports</span></button>
+        <button class="nav-link" data-role-only="admin"><i data-lucide="shield-check"></i><span>Admin Panel</span></button>
+      </nav>
+      <div class="header-actions">
+        <div class="user-meta">
+          <span id="topUserName" class="user-pill">Vikas Mehta</span>
+          <span id="topUserRole" class="role-badge">Store Supervisor</span>
+        </div>
+        <a class="btn btn-secondary" href="login.html">Logout</a>
+      </div>
+    </header>
+
+    <div class="main-panel">
+      <header class="topbar">
+        <div>
+          <p class="section-kicker">Stores Control Center</p>
+          <h2>QR Scan Page</h2>
+        </div>
+      </header>
+
+      <main class="content">
+        <section class="app-section active">
+          <div class="dashboard-grid dashboard-grid-single">
+            <article class="card">
+              <div class="card-head"><div><h3>Store Scan Simulation</h3><p>Scan or manually enter QR code and validate store receipt</p></div></div>
+              <div class="button-row">
+                <button type="button" class="btn btn-primary" id="showScanInputBtn">Scan QR Code</button>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-head"><div><h3>Scanned Data</h3><p>Validated scans are displayed below with latest first</p></div></div>
+              <div class="table-card compact">
+                <table>
+                  <thead><tr><th>QR Code</th><th>Company Name</th><th>Item Name</th><th>Quantity</th><th>Scan Time</th></tr></thead>
+                  <tbody id="storeScanResultBody"></tbody>
+                </table>
+                <div class="empty-state" id="storeScanEmptyState"><div class="empty-illustration"></div><p>No QR scans recorded yet.</p></div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="storeScanModal" class="modal" aria-hidden="true">
+    <div class="modal-card store-scan-modal-card">
+      <h3>Scan QR Code</h3>
+      <p>Use the mobile camera to scan the QR code. </p>
+      <div class="store-camera-shell">
+        <div class="store-camera-frame" id="storeCameraFrame">
+          <video id="storeCameraVideo" class="store-camera-video" autoplay playsinline muted></video>
+          <div class="store-camera-overlay">
+            <div class="store-camera-target"></div>
+          </div>
+        </div>
+        <p class="store-camera-status" id="storeCameraStatus">Camera will start when the scan window opens.</p>
+      </div>
+      <div class="toolbar scan-panel" id="storeScanPanel">
+        <label class="field grow">
+          <span>QR Code Input</span>
+          <input type="text" id="qrInput" placeholder="Scan or enter QR code">
+        </label>
+        <button type="button" class="btn btn-secondary" id="submitQrBtn">Submit Scan</button>
+      </div>
+      <div class="button-row">
+        <button type="button" class="btn btn-secondary" id="closeStoreScanModalBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="script.js"></script>
+</body>
+</html>

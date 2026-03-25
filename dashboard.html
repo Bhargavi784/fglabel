@@ -41,7 +41,7 @@
     <div class="main-panel">
       <header class="topbar">
         <div>
-          <p class="section-kicker">Operational Control Center</p>
+          
           <h2 id="pageTitle">Dashboard Overview</h2>
         </div>
         
@@ -86,13 +86,13 @@
           </div>
           <div class="dashboard-grid dashboard-grid-single">
             <article class="card">
-              <div class="card-head"><div><h3>Company-wise Label Summary</h3><p>Grouped summary from label records, parts, and customers</p></div></div>
+              <div class="card-head"><div><h3>Label Status Summary</h3><p>Track created labels, store-receipt status, and cancel labels if they did not reach stores</p></div></div>
               <div class="table-card compact">
-                <table>
-                  <thead><tr><th>Company Name</th><th>Labels Created</th><th>Labels Cancelled</th><th>Latest Label Creation Date</th></tr></thead>
-                  <tbody id="companySummaryBody"></tbody>
+                <table class="status-summary-table">
+                  <thead><tr><th>Label ID</th><th>Label Created Date</th><th>Action</th></tr></thead>
+                  <tbody id="labelStatusSummaryBody"></tbody>
                 </table>
-                <div class="empty-state" id="companySummaryEmptyState"><div class="empty-illustration"></div><p>No company-wise label data available.</p></div>
+                <div class="empty-state" id="labelStatusSummaryEmptyState"><div class="empty-illustration"></div><p>No label summary data available.</p></div>
               </div>
             </article>
           </div>
