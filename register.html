@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register | FG Label Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="auth-page">
+  <!-- Registration page: creates a mock system user session and redirects into the dashboard. -->
+  <main class="auth-layout auth-layout-register">
+    <section class="auth-showcase compact">
+      <!-- Short explainer for the purpose of user creation and role assignment. -->
+      <div class="showcase-copy">
+        <span class="eyebrow">Access Management</span>
+        <h1>Create System User</h1>
+        <p>Register operational users with the correct role so label generation, stores receipt, dispatch, and reporting stay controlled.</p>
+      </div>
+    </section>
+    <section class="auth-panel">
+      <!-- Registration form handled by handleRegisterPage() in script.js. -->
+      <div class="auth-card">
+        <div class="auth-brand">
+          <div class="brand-mark">FG</div>
+          <div>
+            <h2>User Registration</h2>
+            <p>Add a new system account</p>
+          </div>
+        </div>
+        <form id="registerForm" class="form-grid" novalidate>
+          <label class="field">
+            <span>Full Name</span>
+            <input type="text" id="registerFullName" placeholder="Enter full name" required>
+            <small class="error-text"></small>
+          </label>
+          <label class="field">
+            <span>Username</span>
+            <input type="text" id="registerUsername" placeholder="Choose username" required>
+            <small class="error-text"></small>
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <div class="password-wrap">
+              <input type="password" id="registerPassword" placeholder="Create password" required>
+              <button type="button" class="ghost-icon" data-toggle-password="#registerPassword" aria-label="Show password">Show</button>
+            </div>
+            <small class="error-text"></small>
+          </label>
+          <label class="field">
+            <span>Role</span>
+            <select id="registerRole" required>
+              <option value="">Select role</option>
+              <option value="quality">Quality Inspector</option>
+              <option value="stores">Store Supervisor</option>
+              <option value="dispatch">Dispatch Supervisor</option>
+              <option value="manager">Manager</option>
+              <option value="admin">Admin</option>
+            </select>
+            <small class="error-text"></small>
+          </label>
+          <button type="submit" class="btn btn-primary btn-block">
+            <span class="btn-label">Create User</span>
+            <span class="spinner" aria-hidden="true"></span>
+          </button>
+        </form>
+        <div class="auth-footer">
+          <span>Already have an account?</span>
+          <a href="login.html">Back to login</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>

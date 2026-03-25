@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | FG Label Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="auth-page">
+  <!-- Login page: collects username, password, and role before creating a demo session in script.js. -->
+  <main class="auth-layout">
+    <section class="auth-showcase">
+      <!-- Product intro area that explains the purpose of the FG label workflow. -->
+      <div class="showcase-copy">
+    
+        
+        <h1>FG Label Management System</h1>
+        <p>Print labels, track finished goods movement, and manage dispatch operations through a clean workflow built for factory teams.</p>
+      </div>
+      <div class="showcase-grid">
+        <article class="mini-card">
+          <strong>Live Traceability</strong>
+          <span>Box-level QR identity for production, stores, and dispatch.</span>
+        </article>
+        <article class="mini-card">
+          <strong>Role-Based Access</strong>
+          <span>Focused screens for inspectors, supervisors, managers, and admins.</span>
+        </article>
+        <article class="mini-card">
+          <strong>Fast Actions</strong>
+          <span>Quick scanning, clean reports, and printable labels with minimal steps.</span>
+        </article>
+      </div>
+    </section>
+    <section class="auth-panel">
+      <!-- Login form area used by handleLoginPage() in script.js. -->
+      <div class="auth-card">
+        <div class="auth-brand">
+          <div class="brand-mark">FG</div>
+          <div>
+            <h2>Sign In</h2>
+            <p>Access your operational workspace</p>
+          </div>
+        </div>
+        <form id="loginForm" class="form-grid" novalidate>
+          <label class="field">
+            <span>Username</span>
+            <input type="text" id="loginUsername" placeholder="Enter username" required>
+            <small class="error-text"></small>
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <div class="password-wrap">
+              <input type="password" id="loginPassword" placeholder="Enter password" required>
+              <button type="button" class="ghost-icon" data-toggle-password="#loginPassword" aria-label="Show password">Show</button>
+            </div>
+            <small class="error-text"></small>
+          </label>
+          <label class="field">
+            <span>Role</span>
+            <select id="loginRole" required>
+              <option value="">Select role</option>
+              <option value="quality">Quality Inspector</option>
+              <option value="stores">Store Supervisor</option>
+              <option value="dispatch">Dispatch Supervisor</option>
+              <option value="manager">Manager</option>
+              <option value="admin">Admin</option>
+            </select>
+            <small class="error-text"></small>
+          </label>
+          <button type="submit" class="btn btn-primary btn-block">
+            <span class="btn-label">Login</span>
+            <span class="spinner" aria-hidden="true"></span>
+          </button>
+        </form>
+        <div class="auth-footer">
+          <span>Need to create an account?</span>
+          <a href="register.html">Register user</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>
