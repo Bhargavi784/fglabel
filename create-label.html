@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Label | FG Label Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="app-shell-body create-label-page">
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="brand-mark">FG</div>
+        <div class="brand-copy">
+          <h1>FG Label Management System</h1>
+          <p>Traceability, stores receipt, and dispatch control</p>
+        </div>
+      </div>
+      <nav class="top-nav">
+        <button class="nav-link" data-quality-page="dashboard.html"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></button>
+        <button class="nav-link active" data-quality-page="create-label.html"><i data-lucide="tag"></i><span>Create Label</span></button>
+        <button class="nav-link" data-role-only="stores"><i data-lucide="scan-line"></i><span>Production Report</span></button>
+        <button class="nav-link" data-role-only="dispatch"><i data-lucide="truck"></i><span>Delivery Note</span></button>
+        <button class="nav-link" data-role-only="manager"><i data-lucide="bar-chart-3"></i><span>Reports</span></button>
+        <button class="nav-link" data-role-only="admin"><i data-lucide="shield-check"></i><span>Admin Panel</span></button>
+      </nav>
+      <div class="header-actions">
+        <div class="user-meta">
+          <span id="topUserName" class="user-pill">Rahul Sharma</span>
+          <span id="topUserRole" class="role-badge">Quality Inspector</span>
+        </div>
+        <a class="btn btn-secondary" href="login.html">Logout</a>
+      </div>
+    </header>
+
+    <div class="main-panel">
+      <header class="topbar">
+        <div>
+          <p class="section-kicker">Operational Control Center</p>
+          <h2 id="pageTitle">Create FG Label</h2>
+        </div>
+      </header>
+
+      <main class="content">
+        <section class="app-section active">
+          <div class="split-layout">
+            <article class="card">
+              <div class="card-head"><div><h3>Create Finished Goods Label</h3><p>Generate printable traceability label for each packed box</p></div></div>
+              <form id="labelForm" class="form-grid two-column" novalidate>
+                <label class="field">
+                  <span>Customer Name</span>
+                  <select id="customerName" name="customer_name" required>
+                    <option value="">Select customer</option>
+                  </select>
+                  <small class="helper-text">Select a customer first to load item details dynamically.</small>
+                  <small class="error-text"></small>
+                </label>
+                <label class="field">
+                  <span>Item Name</span>
+                  <select id="itemName" name="item_name" disabled required>
+                    <option value="">Select item</option>
+                  </select>
+                  <small class="helper-text">Items will load based on the selected customer.</small>
+                  <small class="error-text"></small>
+                </label>
+                <label class="field"><span>Item Code</span><input type="text" id="itemCode" name="item_code" placeholder="Auto-filled from item" maxlength="20" readonly disabled required><small class="error-text"></small></label>
+                <label class="field"><span>BP Code</span><input type="text" id="bpCode" name="bp_code" placeholder="Auto-filled from item" readonly disabled required><small class="error-text"></small></label>
+                <label class="field">
+                  <span>Quantity per Box</span>
+                  <input type="number" id="quantityPerBox" name="quantity_per_box" placeholder="Auto-filled from standard pack size" readonly disabled required>
+                  <small class="helper-text">Standard pack size is filled automatically from the selected item.</small>
+                  <small class="error-text"></small>
+                </label>
+                <label class="field"><span>Checked By</span><input type="text" id="checkedBy" name="checked_by" readonly></label>
+                <label class="field"><span>Date of Manufacturing</span><input type="date" id="manufacturingDate" name="manufacturing_date" readonly></label>
+                <div class="field full-span">
+                  <div class="button-row">
+                    <button type="button" class="btn btn-primary" id="generateQrBtn">Generate QR Code</button>
+                    <button type="button" class="btn btn-secondary" id="printLabelBtn">Print Label</button>
+                    <button type="button" class="btn btn-danger" id="cancelLabelBtn">Cancel Label</button>
+                  </div>
+                </div>
+              </form>
+            </article>
+            <article class="card preview-card">
+              <div class="card-head">
+                <div><h3>Live Label Preview</h3><p>80mm x 40mm print simulation with 15mm x 15mm QR</p></div>
+                <button class="text-button" onclick="document.getElementById('fullPreviewCard').scrollIntoView({behavior:'smooth'})">Open full preview</button>
+              </div>
+              <div class="label-preview" id="miniLabelPreview">
+                <div class="label-band brand"><strong id="previewBrand">Customer Name</strong></div>
+                <div class="label-band product"><strong id="previewItemName">Item Name</strong></div>
+                <div class="label-band code major"><strong id="previewItemCode">Item Code</strong></div>
+                <div class="label-band code"><strong id="previewBpCode">BP Code</strong></div>
+                <div class="label-band std"><span>STD</span></div>
+                <div class="label-band qty"><strong id="previewQuantity">0</strong></div>
+                <div class="label-band date"><span id="previewDate">--/--/----</span></div>
+                <div class="label-band check-row">
+                  <span>Check By:</span>
+                  <strong id="previewCheckedBy">Inspector</strong>
+                </div>
+                <div class="label-band footer">
+                  <div class="qr-panel">
+                    <canvas id="labelQrCanvas" width="96" height="96" aria-label="QR preview"></canvas>
+                    <small id="previewQrMeta">QR pending generation</small>
+                  </div>
+                  <div class="label-company">
+                    <div class="company-mark">ST</div>
+                    <p>Sanjay Technoplast Pvt. Ltd.</p>
+                    <span>MIDC Ranjangaon 412220</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="app-section active">
+          <article class="card" id="fullPreviewCard">
+            <div class="card-head"><div><h3>Label Preview Screen</h3><p>Review printable output before downloading or printing</p></div></div>
+            <div class="large-preview-shell">
+              <div class="label-preview large" id="fullLabelPreview">
+                <div class="label-band brand"><strong id="fullPreviewBrand">Customer Name</strong></div>
+                <div class="label-band product"><strong id="fullPreviewItemName">Item Name</strong></div>
+                <div class="label-band code major"><strong id="fullPreviewItemCode">Item Code</strong></div>
+                <div class="label-band code"><strong id="fullPreviewBpCode">BP Code</strong></div>
+                <div class="label-band std"><span>STD</span></div>
+                <div class="label-band qty"><strong id="fullPreviewQuantity">0</strong></div>
+                <div class="label-band date"><span id="fullPreviewDate">--/--/----</span></div>
+                <div class="label-band check-row">
+                  <span>Check By:</span>
+                  <strong id="fullPreviewCheckedBy">Inspector</strong>
+                </div>
+                <div class="label-band footer">
+                  <div class="qr-panel">
+                    <canvas id="fullLabelQrCanvas" width="128" height="128" aria-label="Large QR preview"></canvas>
+                    <small id="fullPreviewQrMeta">QR pending generation</small>
+                  </div>
+                  <div class="label-company">
+                    <div class="company-mark">ST</div>
+                    <p>Sanjay Technoplast Pvt. Ltd.</p>
+                    <span>MIDC Ranjangaon 412220</span>
+                  </div>
+                </div>
+              </div>
+              <div class="button-row">
+                <button class="btn btn-primary" id="downloadPdfBtn">Download Label (PDF)</button>
+                <button class="btn btn-secondary" id="printPreviewBtn">Print</button>
+                <button class="btn btn-danger" id="cancelPreviewBtn">Cancel</button>
+              </div>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="confirmModal" class="modal" aria-hidden="true">
+    <div class="modal-card">
+      <h3 id="modalTitle">Confirm action</h3>
+      <p id="modalMessage">Are you sure you want to continue?</p>
+      <div class="button-row">
+        <button class="btn btn-secondary" id="modalCancelBtn">No, go back</button>
+        <button class="btn btn-danger" id="modalConfirmBtn">Yes, continue</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="script.js"></script>
+</body>
+</html>

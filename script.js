@@ -1,58 +1,61 @@
-// Central storage keys used by localStorage and sessionStorage for this demo app.
 const storageKeys = { session: "fg-session", labels: "fg-labels", production: "fg-production", delivery: "fg-delivery", cancelled: "fg-cancelled" };
-// Maps internal role ids to the readable role names shown in the UI.
 const roleMap = { quality: "Quality Inspector", stores: "Store Supervisor", dispatch: "Dispatch Supervisor", manager: "Manager", admin: "Admin" };
-// Demo users shown in reports/admin tables for frontend display purposes.
 const demoUsers = [
-  { fullName: "Rahul Sharma", username: "rahul.qc", role: "quality" },
-  { fullName: "Vikas Mehta", username: "vikas.store", role: "stores" },
-  { fullName: "Neha Verma", username: "neha.dispatch", role: "dispatch" },
-  { fullName: "Arjun Nair", username: "arjun.manager", role: "manager" },
-  { fullName: "Admin User", username: "admin", role: "admin" }
+  { userId: 1, fullName: "Rahul Sharma", username: "rahul.qc", role: "quality" },
+  { userId: 2, fullName: "Vikas Mehta", username: "vikas.store", role: "stores" },
+  { userId: 3, fullName: "Neha Verma", username: "neha.dispatch", role: "dispatch" },
+  { userId: 4, fullName: "Arjun Nair", username: "arjun.manager", role: "manager" },
+  { userId: 5, fullName: "Admin User", username: "admin", role: "admin" }
 ];
-// Simple item master used to auto-fill label form details from an item code.
-const itemMaster = {
-  FGX12045: { itemName: "Control Arm Assembly", packSize: 24, bpCode: "BP-3401", customer: "Tata Motors" },
-  FGZ22091: { itemName: "Bracket Set", packSize: 18, bpCode: "BP-2250", customer: "Mahindra Auto" },
-  FGH33011: { itemName: "Drive Housing", packSize: 12, bpCode: "BP-4128", customer: "Ashok Leyland" }
+const customers = [
+  { CustomerId: 1, CustomerName: "Tata Motors" },
+  { CustomerId: 2, CustomerName: "Mahindra Auto" },
+  { CustomerId: 3, CustomerName: "Ashok Leyland" }
+];
+const parts = [
+  { PartId: 101, PartName: "Control Arm Assembly", PartCode: "FGX12045", BPCode: "BP-3401", CustomerId: 1, StandardPackQty: 24 },
+  { PartId: 102, PartName: "Stabilizer Link Kit", PartCode: "FGX12078", BPCode: "BP-3415", CustomerId: 1, StandardPackQty: 30 },
+  { PartId: 201, PartName: "Bracket Set", PartCode: "FGZ22091", BPCode: "BP-2250", CustomerId: 2, StandardPackQty: 18 },
+  { PartId: 202, PartName: "Mounting Plate", PartCode: "FGZ22105", BPCode: "BP-2294", CustomerId: 2, StandardPackQty: 20 },
+  { PartId: 301, PartName: "Drive Housing", PartCode: "FGH33011", BPCode: "BP-4128", CustomerId: 3, StandardPackQty: 12 },
+  { PartId: 302, PartName: "Axle Cover", PartCode: "FGH33044", BPCode: "BP-4180", CustomerId: 3, StandardPackQty: 16 }
+];
+const itemMaster = parts.reduce((acc, item) => {
+  acc[item.PartCode] = { itemName: item.PartName, packSize: item.StandardPackQty, bpCode: item.BPCode };
+  return acc;
+}, {});
+
+const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => [...document.querySelectorAll(selector)];
+const getData = (key) => JSON.parse(localStorage.getItem(storageKeys[key]) || "[]");
+const setData = (key, value) => localStorage.setItem(storageKeys[key], JSON.stringify(value));
+const getSession = () => JSON.parse(sessionStorage.getItem(storageKeys.session) || "null");
+const setSession = (user) => sessionStorage.setItem(storageKeys.session, JSON.stringify(user));
+const todayIso = () => new Date().toISOString().split("T")[0];
+const formatDateTime = (value) => value ? `${new Date(value).toLocaleDateString("en-GB")} ${new Date(value).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}` : "--";
+const formatDateOnly = (value) => value ? new Date(value).toLocaleDateString("en-GB") : "--";
+const getCurrentUserDetails = () => {
+  const session = getSession();
+  return demoUsers.find((user) => user.username === session?.username) || demoUsers[0];
 };
-// Seed data keeps the dashboard populated after first load so every workflow has sample records.
+
 const seedData = {
   labels: [
-    { qr: "FGX12045|24|2026-03-24T09:20:15|Rahul Sharma", customerName: "Tata Motors", itemName: "Control Arm Assembly", itemCode: "FGX12045", bpCode: "BP-3401", quantity: 24, checkedBy: "Rahul Sharma", manufacturingDate: "2026-03-24", createdAt: "2026-03-24T09:20:15", status: "shopfloor" },
-    { qr: "FGZ22091|18|2026-03-24T10:11:42|Rahul Sharma", customerName: "Mahindra Auto", itemName: "Bracket Set", itemCode: "FGZ22091", bpCode: "BP-2250", quantity: 18, checkedBy: "Rahul Sharma", manufacturingDate: "2026-03-24", createdAt: "2026-03-24T10:11:42", status: "stores" }
+    { LabelId: 1, QRCode: "QR123", PartId: 101, Quantity: 24, ManufacturingDate: todayIso(), CreatedByUserId: 1, CancelledByUserId: null, CancelledDateTime: null, CustomerName: "Tata Motors", CreatedDateTime: `${todayIso()}T09:20:15`, PartName: "Control Arm Assembly", PartCode: "FGX12045", BPCode: "BP-3401", status: "shopfloor", qr: "QR123", customerName: "Tata Motors", itemName: "Control Arm Assembly", itemCode: "FGX12045", bpCode: "BP-3401", quantity: 24, checkedBy: "Rahul Sharma", manufacturingDate: todayIso(), createdAt: `${todayIso()}T09:20:15` },
+    { LabelId: 2, QRCode: "QR124", PartId: 201, Quantity: 18, ManufacturingDate: todayIso(), CreatedByUserId: 1, CancelledByUserId: 1, CancelledDateTime: `${todayIso()}T14:10:00`, CustomerName: "Mahindra Auto", CreatedDateTime: `${todayIso()}T10:11:42`, PartName: "Bracket Set", PartCode: "FGZ22091", BPCode: "BP-2250", status: "cancelled", qr: "QR124", customerName: "Mahindra Auto", itemName: "Bracket Set", itemCode: "FGZ22091", bpCode: "BP-2250", quantity: 18, checkedBy: "Rahul Sharma", manufacturingDate: todayIso(), createdAt: `${todayIso()}T10:11:42` },
+    { LabelId: 3, QRCode: "QR125", PartId: 301, Quantity: 12, ManufacturingDate: "2026-03-24", CreatedByUserId: 1, CancelledByUserId: null, CancelledDateTime: null, CustomerName: "Ashok Leyland", CreatedDateTime: "2026-03-24T16:31:07", PartName: "Drive Housing", PartCode: "FGH33011", BPCode: "BP-4128", status: "stores", qr: "QR125", customerName: "Ashok Leyland", itemName: "Drive Housing", itemCode: "FGH33011", bpCode: "BP-4128", quantity: 12, checkedBy: "Rahul Sharma", manufacturingDate: "2026-03-24", createdAt: "2026-03-24T16:31:07" }
   ],
-  production: [{ qr: "FGZ22091|18|2026-03-24T10:11:42|Rahul Sharma", itemCode: "FGZ22091", quantity: 18, timestamp: "2026-03-24T10:11:42", generatedBy: "Rahul Sharma" }],
-  delivery: [{ vehicleNumber: "MH12AB1234", supervisorName: "Neha Verma", qr: "FGZ22091|18|2026-03-24T10:11:42|Rahul Sharma", itemCode: "FGZ22091", quantity: 18, timestamp: "2026-03-24T10:11:42", status: "loaded" }],
-  cancelled: [{ qr: "FGH33011|12|2026-03-23T16:31:07|Rahul Sharma", date: "2026-03-23", reason: "Damaged print", count: 1 }]
+  production: [{ qr: "QR124", itemCode: "FGZ22091", quantity: 18, timestamp: "2026-03-24T10:11:42", generatedBy: "Rahul Sharma" }],
+  delivery: [{ vehicleNumber: "MH12AB1234", supervisorName: "Neha Verma", qr: "QR124", itemCode: "FGZ22091", quantity: 18, timestamp: "2026-03-24T10:11:42", status: "loaded" }],
+  cancelled: [{ qr: "QR124", date: todayIso(), reason: "Damaged print", count: 1 }]
 };
 
-// Small DOM helper for selecting a single element.
-const $ = (selector) => document.querySelector(selector);
-// Small DOM helper for selecting multiple elements as a normal array.
-const $$ = (selector) => [...document.querySelectorAll(selector)];
-// Reads an array/object payload from localStorage for the requested key.
-const getData = (key) => JSON.parse(localStorage.getItem(storageKeys[key]) || "[]");
-// Writes an array/object payload back to localStorage.
-const setData = (key, value) => localStorage.setItem(storageKeys[key], JSON.stringify(value));
-// Reads the logged-in user session from sessionStorage.
-const getSession = () => JSON.parse(sessionStorage.getItem(storageKeys.session) || "null");
-// Saves the active user session for the dashboard pages.
-const setSession = (user) => sessionStorage.setItem(storageKeys.session, JSON.stringify(user));
-// Returns today's date in YYYY-MM-DD format for date inputs and audit records.
-const todayIso = () => new Date().toISOString().split("T")[0];
-// Formats timestamps for production and delivery tables.
-const formatDateTime = (value) => value ? `${new Date(value).toLocaleDateString("en-GB")} ${new Date(value).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}` : "--";
-
-// Seeds localStorage the first time the app is opened so the demo screens are never empty.
 function initStorage() {
-  localStorage.removeItem("fg-users");
   Object.entries(seedData).forEach(([key, value]) => {
     if (!localStorage.getItem(storageKeys[key])) localStorage.setItem(storageKeys[key], JSON.stringify(value));
   });
 }
 
-// Shows a temporary toast message for success, error, warning, or info feedback.
 function showToast(message, type = "info") {
   const container = $("#toastContainer");
   if (!container) return;
@@ -63,11 +66,10 @@ function showToast(message, type = "info") {
   setTimeout(() => toast.remove(), 3200);
 }
 
-// Validates that a field has a value and toggles inline error state/messages.
 function validateField(field, message) {
-  const wrapper = field.closest(".field");
+  const wrapper = field?.closest(".field");
   const error = wrapper?.querySelector(".error-text");
-  if (!field.value.trim()) {
+  if (!field || !field.value.trim()) {
     wrapper?.classList.add("has-error");
     if (error) error.textContent = message;
     return false;
@@ -77,14 +79,12 @@ function validateField(field, message) {
   return true;
 }
 
-// Prevents repeated clicks while an async-looking action is in progress.
 function setButtonLoading(button, loading) {
   if (!button) return;
   button.classList.toggle("loading", loading);
   button.disabled = loading;
 }
 
-// Attaches show/hide behavior to password toggle buttons on login/register pages.
 function bindPasswordToggles() {
   $$("[data-toggle-password]").forEach((button) => {
     button.addEventListener("click", () => {
@@ -97,7 +97,6 @@ function bindPasswordToggles() {
   });
 }
 
-// Handles login form validation and creates a mock session before opening the dashboard.
 function handleLoginPage() {
   const form = $("#loginForm");
   if (!form) return;
@@ -112,19 +111,14 @@ function handleLoginPage() {
     setButtonLoading(button, true);
     setTimeout(() => {
       setButtonLoading(button, false);
-      const user = {
-        fullName: username.value.trim(),
-        username: username.value.trim(),
-        role: role.value
-      };
-      setSession(user);
-      showToast(`Opening ${roleMap[user.role]} dashboard for ${user.fullName}.`, "success");
-      window.location.href = "dashboard.html";
+      const matchedUser = demoUsers.find((entry) => entry.username === username.value.trim()) || demoUsers.find((entry) => entry.role === role.value) || demoUsers[0];
+      setSession({ userId: matchedUser.userId, fullName: matchedUser.fullName, username: matchedUser.username, role: role.value });
+      showToast(`Opening ${roleMap[role.value]} workspace for ${matchedUser.fullName}.`, "success");
+      window.location.href = role.value === "quality" ? "dashboard.html" : "dashboard.html";
     }, 800);
   });
 }
 
-// Handles registration form validation and signs the new user into the demo session.
 function handleRegisterPage() {
   const form = $("#registerForm");
   if (!form) return;
@@ -140,18 +134,13 @@ function handleRegisterPage() {
     setButtonLoading(button, true);
     setTimeout(() => {
       setButtonLoading(button, false);
-      setSession({
-        fullName: fullName.value.trim(),
-        username: username.value.trim(),
-        role: role.value
-      });
-      showToast(`Opening ${roleMap[role.value]} dashboard for ${fullName.value.trim()}.`, "success");
-      window.location.href = "dashboard.html";
+      setSession({ userId: Date.now(), fullName: fullName.value.trim(), username: username.value.trim(), role: role.value });
+      showToast(`Opening ${roleMap[role.value]} workspace for ${fullName.value.trim()}.`, "success");
+      window.location.href = role.value === "quality" ? "dashboard.html" : "dashboard.html";
     }, 800);
   });
 }
 
-// Draws a deterministic fake QR-style pattern on a canvas for frontend preview only.
 function drawMockQr(canvas, text) {
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
@@ -180,7 +169,6 @@ function drawMockQr(canvas, text) {
   }
 }
 
-// Refreshes both compact and full-size label previews with the latest form values.
 function updateLabelPreview(data) {
   const mapping = {
     previewBrand: data.customerName || "Customer Name",
@@ -198,7 +186,10 @@ function updateLabelPreview(data) {
     fullPreviewQuantity: data.quantity || "0",
     fullPreviewCheckedBy: data.checkedBy || "Inspector"
   };
-  Object.entries(mapping).forEach(([id, value]) => { const node = document.getElementById(id); if (node) node.textContent = value; });
+  Object.entries(mapping).forEach(([id, value]) => {
+    const node = document.getElementById(id);
+    if (node) node.textContent = value;
+  });
   const meta = data.qr ? `QR: ${data.qr}` : "QR pending generation";
   if ($("#previewQrMeta")) $("#previewQrMeta").textContent = meta;
   if ($("#fullPreviewQrMeta")) $("#fullPreviewQrMeta").textContent = meta;
@@ -206,19 +197,72 @@ function updateLabelPreview(data) {
   drawMockQr($("#fullLabelQrCanvas"), data.qr || "FG-LABEL");
 }
 
-// Auto-fills related item fields when the entered item code exists in the item master.
-function fillFromItemCode(field) {
-  const code = field.value.trim().toUpperCase();
-  field.value = code;
-  const item = itemMaster[code];
-  if (!item) return;
-  if ($("#itemName") && !$("#itemName").value) $("#itemName").value = item.itemName;
-  if ($("#quantityPerBox")) $("#quantityPerBox").value = item.packSize;
-  if ($("#bpCode") && !$("#bpCode").value) $("#bpCode").value = item.bpCode;
-  if ($("#customerName") && !$("#customerName").value) $("#customerName").value = item.customer;
+function setFieldAvailability(field, enabled) {
+  if (!field) return;
+  field.disabled = !enabled;
 }
 
-// Collects the current label form values into a single object used across the workflow.
+function populateSelectOptions(select, options, placeholder) {
+  if (!select) return;
+  select.innerHTML = [`<option value="">${placeholder}</option>`, ...options.map((option) => `<option value="${option}">${option}</option>`)].join("");
+}
+
+function resetItemDependentFields() {
+  const itemName = $("#itemName");
+  const itemCode = $("#itemCode");
+  const bpCode = $("#bpCode");
+  const quantity = $("#quantityPerBox");
+  if (itemName) {
+    populateSelectOptions(itemName, [], "Select item");
+    itemName.value = "";
+  }
+  if (itemCode) itemCode.value = "";
+  if (bpCode) bpCode.value = "";
+  if (quantity) quantity.value = "";
+  setFieldAvailability(itemName, false);
+  setFieldAvailability(itemCode, false);
+  setFieldAvailability(bpCode, false);
+  setFieldAvailability(quantity, false);
+}
+
+function populateCustomerOptions() {
+  populateSelectOptions($("#customerName"), customers.map((customer) => customer.CustomerName), "Select customer");
+}
+
+function populateItemsForCustomer(customerName) {
+  const customer = customers.find((entry) => entry.CustomerName === customerName);
+  const items = parts.filter((item) => item.CustomerId === customer?.CustomerId);
+  populateSelectOptions($("#itemName"), items.map((item) => item.PartName), "Select item");
+  setFieldAvailability($("#itemName"), items.length > 0);
+  setFieldAvailability($("#itemCode"), false);
+  setFieldAvailability($("#bpCode"), false);
+  setFieldAvailability($("#quantityPerBox"), false);
+}
+
+function getSelectedCustomerItem(customerName, itemName) {
+  const customer = customers.find((entry) => entry.CustomerName === customerName);
+  return parts.find((item) => item.CustomerId === customer?.CustomerId && item.PartName === itemName) || null;
+}
+
+function fillSelectedItemDetails(customerName, itemName) {
+  const selectedItem = getSelectedCustomerItem(customerName, itemName);
+  if (!selectedItem) {
+    if ($("#itemCode")) $("#itemCode").value = "";
+    if ($("#bpCode")) $("#bpCode").value = "";
+    if ($("#quantityPerBox")) $("#quantityPerBox").value = "";
+    setFieldAvailability($("#itemCode"), false);
+    setFieldAvailability($("#bpCode"), false);
+    setFieldAvailability($("#quantityPerBox"), false);
+    return;
+  }
+  if ($("#itemCode")) $("#itemCode").value = selectedItem.PartCode;
+  if ($("#bpCode")) $("#bpCode").value = selectedItem.BPCode;
+  if ($("#quantityPerBox")) $("#quantityPerBox").value = selectedItem.StandardPackQty;
+  setFieldAvailability($("#itemCode"), true);
+  setFieldAvailability($("#bpCode"), true);
+  setFieldAvailability($("#quantityPerBox"), true);
+}
+
 function collectLabelData(session) {
   return {
     customerName: $("#customerName")?.value.trim() || "",
@@ -231,23 +275,21 @@ function collectLabelData(session) {
   };
 }
 
-// Supports parsing both current and older QR value formats used by the demo data.
 function parseQrValue(value) {
-  const parts = value.split("|");
-  if (parts.length === 5) {
-    const [customerName, itemCode, quantity, timestamp, generatedBy] = parts;
+  const partsValue = value.split("|");
+  if (partsValue.length === 5) {
+    const [customerName, itemCode, quantity, timestamp, generatedBy] = partsValue;
     if (!customerName || !itemCode || Number.isNaN(Number(quantity)) || Number.isNaN(new Date(timestamp).getTime())) return null;
     return { customerName, itemCode, quantity: Number(quantity), timestamp, generatedBy, qr: value };
   }
-  if (parts.length === 4) {
-    const [itemCode, quantity, timestamp, generatedBy] = parts;
+  if (partsValue.length === 4) {
+    const [itemCode, quantity, timestamp, generatedBy] = partsValue;
     if (!itemCode || Number.isNaN(Number(quantity)) || Number.isNaN(new Date(timestamp).getTime())) return null;
     return { customerName: "", itemCode, quantity: Number(quantity), timestamp, generatedBy, qr: value };
   }
   return null;
 }
 
-// Reusable table renderer that also shows or hides the matching empty state block.
 function renderRows(targetId, rows, template, emptyId) {
   const tbody = document.getElementById(targetId);
   if (!tbody) return;
@@ -256,7 +298,6 @@ function renderRows(targetId, rows, template, emptyId) {
   if (empty) empty.classList.toggle("hidden", rows.length > 0);
 }
 
-// Builds the item-wise dispatch totals card beside the delivery table.
 function summarizeDelivery(entries) {
   const summary = $("#deliverySummary");
   if (!summary) return;
@@ -268,45 +309,58 @@ function summarizeDelivery(entries) {
   summary.innerHTML = Object.entries(totals).map(([itemCode, quantity]) => `<div class="summary-item"><span>${itemCode}</span><span>${quantity} pcs</span></div>`).join("");
 }
 
-// Populates manager/admin report sections from the latest stored workflow data.
 function renderReports() {
   const labels = getData("labels");
   const cancelled = getData("cancelled");
   const deliveries = getData("delivery");
-  const users = demoUsers;
   renderRows("shopfloorReportBody", labels.filter((row) => row.status === "shopfloor"), (row) => `<tr><td>${row.itemCode}</td><td>${row.quantity}</td><td><span class="soft-tag">${row.status}</span></td></tr>`);
   renderRows("cancelledReportBody", cancelled, (row) => `<tr><td>${row.date}</td><td>${row.count}</td><td>${row.reason}</td></tr>`);
   renderRows("storeInventoryBody", labels.filter((row) => row.status === "stores"), (row) => `<tr><td>${row.itemCode}</td><td>${row.quantity}</td><td>${Math.max(0, Math.floor((Date.now() - new Date(row.createdAt).getTime()) / 86400000))} day(s)</td></tr>`);
   renderRows("deliveryReportBody", deliveries, (row) => `<tr><td>${row.vehicleNumber}</td><td>${row.quantity}</td><td><span class="soft-tag">${row.status}</span></td></tr>`);
-  renderRows("userTableBody", users, (row) => `<tr><td>${row.fullName}</td><td>${row.username}</td><td>${roleMap[row.role]}</td><td><span class="soft-tag">Active</span></td></tr>`);
+  renderRows("userTableBody", demoUsers, (row) => `<tr><td>${row.fullName}</td><td>${row.username}</td><td>${roleMap[row.role]}</td><td><span class="soft-tag">Active</span></td></tr>`);
   if ($("#systemLogs")) $("#systemLogs").innerHTML = ["Label generated for FGX12045 by Rahul Sharma", "Stores receipt completed for FGZ22091", "Delivery note created for MH12AB1234", "Admin reviewed item master data"].map((entry, index) => `<div class="log-entry"><strong>${index + 1}</strong><p>${entry}</p></div>`).join("");
   if ($("#itemMasterBody")) $("#itemMasterBody").innerHTML = Object.entries(itemMaster).map(([code, item]) => `<tr><td>${code}</td><td>${item.itemName}</td><td>${item.packSize}</td></tr>`).join("");
 }
 
-// Renders the store receipt table from scanned production entries.
 function renderProductionTable() {
   renderRows("productionTableBody", getData("production"), (row) => `<tr><td>${row.itemCode}</td><td>${row.quantity}</td><td>${formatDateTime(row.timestamp)}</td><td>${row.generatedBy}</td></tr>`, "productionEmptyState");
 }
 
-// Renders the dispatch table and then recalculates the dispatch summary totals.
 function renderDeliveryTable() {
   const delivery = getData("delivery");
   renderRows("deliveryTableBody", delivery, (row) => `<tr><td>${row.itemCode}</td><td>${row.quantity}</td><td>${formatDateTime(row.timestamp)}</td></tr>`, "deliveryEmptyState");
   summarizeDelivery(delivery);
 }
 
-// Recomputes the top dashboard metrics from live localStorage data.
 function updateDashboardMetrics() {
   const labels = getData("labels");
-  const delivery = getData("delivery");
-  const setMetric = (id, value) => { if (document.getElementById(id)) document.getElementById(id).textContent = value; };
-  setMetric("metricLabels", labels.length);
-  setMetric("metricPending", labels.filter((entry) => entry.status === "shopfloor").length);
-  setMetric("metricStores", labels.filter((entry) => entry.status === "stores").length);
-  setMetric("metricDispatch", delivery.length);
+  const currentUser = getCurrentUserDetails();
+  const today = todayIso();
+  const myLabels = labels.filter((entry) => entry.CreatedByUserId === currentUser.userId);
+  const setMetric = (id, value) => {
+    const node = document.getElementById(id);
+    if (node) node.textContent = value;
+  };
+  setMetric("metricTodayCreated", myLabels.filter((entry) => entry.ManufacturingDate === today).length);
+  setMetric("metricTodayCancelled", myLabels.filter((entry) => entry.CancelledDateTime && entry.CancelledDateTime.startsWith(today)).length);
+  setMetric("metricOverallCreated", myLabels.length);
+  setMetric("metricOverallCancelled", myLabels.filter((entry) => entry.CancelledDateTime).length);
 }
 
-// Opens a reusable confirmation modal and wires the confirm/cancel callbacks for that action.
+function renderCompanySummary() {
+  const currentUser = getCurrentUserDetails();
+  const myLabels = getData("labels").filter((entry) => entry.CreatedByUserId === currentUser.userId);
+  const grouped = Object.values(myLabels.reduce((acc, entry) => {
+    const companyName = entry.CustomerName || entry.customerName || "Unknown Customer";
+    acc[companyName] = acc[companyName] || { companyName, totalLabels: 0, cancelledLabels: 0, latestDate: entry.CreatedDateTime || entry.createdAt || "" };
+    acc[companyName].totalLabels += 1;
+    if (entry.CancelledDateTime) acc[companyName].cancelledLabels += 1;
+    if (new Date(entry.CreatedDateTime || entry.createdAt || 0) > new Date(acc[companyName].latestDate || 0)) acc[companyName].latestDate = entry.CreatedDateTime || entry.createdAt || "";
+    return acc;
+  }, {}));
+  renderRows("companySummaryBody", grouped, (row) => `<tr><td>${row.companyName}</td><td>${row.totalLabels}</td><td>${row.cancelledLabels}</td><td>${formatDateOnly(row.latestDate)}</td></tr>`, "companySummaryEmptyState");
+}
+
 function openConfirmModal({ title, message, onConfirm }) {
   const modal = $("#confirmModal");
   if (!modal) return;
@@ -318,38 +372,94 @@ function openConfirmModal({ title, message, onConfirm }) {
     $("#modalConfirmBtn").onclick = null;
     $("#modalCancelBtn").onclick = null;
   };
-  $("#modalConfirmBtn").onclick = () => { cleanup(); onConfirm?.(); };
+  $("#modalConfirmBtn").onclick = () => {
+    cleanup();
+    onConfirm?.();
+  };
   $("#modalCancelBtn").onclick = cleanup;
 }
 
-// Main dashboard controller that wires navigation, form behavior, scanning, reports, and metrics.
+function bindQualityNav(session) {
+  if (session.role !== "quality") return;
+  $$("[data-quality-page]").forEach((link) => {
+    link.style.display = "inline-flex";
+    link.addEventListener("click", () => {
+      window.location.href = link.dataset.qualityPage;
+    });
+  });
+}
+
+function bindDashboardSummaryTabs() {
+  const tabs = $$("[data-summary-view]");
+  const panels = $$("[data-summary-panel]");
+  if (!tabs.length || !panels.length) return;
+  tabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const view = tab.dataset.summaryView;
+      tabs.forEach((entry) => {
+        const active = entry === tab;
+        entry.classList.toggle("active", active);
+        entry.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      panels.forEach((panel) => panel.classList.toggle("active", panel.dataset.summaryPanel === view));
+    });
+  });
+}
+
 function handleDashboardPage() {
-  if (!$(".app-shell")) return;
-  const session = getSession() || { fullName: "Bhargavi", username: "bhargavi", role: "quality" };
+  if (!document.body.classList.contains("dashboard-page")) return;
+  const session = getSession() || { userId: 1, fullName: "Rahul Sharma", username: "rahul.qc", role: "quality" };
+  if (!getSession()) setSession(session);
+  if ($("#topUserName")) $("#topUserName").textContent = session.fullName;
+  if ($("#topUserRole")) $("#topUserRole").textContent = roleMap[session.role];
+  bindQualityNav(session);
+  bindDashboardSummaryTabs();
+  $$("[data-role-only]").forEach((link) => { if (link.dataset.roleOnly !== session.role) link.style.display = "none"; });
+  renderProductionTable();
+  renderDeliveryTable();
+  renderReports();
+  updateDashboardMetrics();
+  renderCompanySummary();
+}
+
+function handleCreateLabelPage() {
+  const form = $("#labelForm");
+  if (!form) return;
+  const session = getSession() || { userId: 1, fullName: "Rahul Sharma", username: "rahul.qc", role: "quality" };
   if (!getSession()) setSession(session);
   if ($("#topUserName")) $("#topUserName").textContent = session.fullName;
   if ($("#topUserRole")) $("#topUserRole").textContent = roleMap[session.role];
   if ($("#checkedBy")) $("#checkedBy").value = session.fullName;
-  if ($("#dispatchSupervisorName")) $("#dispatchSupervisorName").value = session.fullName;
-  if ($("#manufacturingDate")) $("#manufacturingDate").value = todayIso();
+  if ($("#manufacturingDate")) $("#manufacturingDate").valueAsDate = new Date();
+  bindQualityNav(session);
   $$("[data-role-only]").forEach((link) => { if (link.dataset.roleOnly !== session.role) link.style.display = "none"; });
-  $$(".nav-link, .text-button").forEach((button) => button.addEventListener("click", () => {
-    const sectionId = button.dataset.section;
-    if (!sectionId) return;
-    $$(".app-section").forEach((section) => section.classList.remove("active"));
-    document.getElementById(sectionId)?.classList.add("active");
-    $$(".nav-link").forEach((link) => link.classList.toggle("active", link.dataset.section === sectionId));
-    const titleMap = { dashboardSection: "Dashboard Overview", createLabelSection: "Create FG Label", labelPreviewSection: "Label Preview", productionSection: "Production Report", deliverySection: "Delivery Note", reportsSection: "Manager Reports", adminSection: "Admin Panel" };
-    if ($("#pageTitle")) $("#pageTitle").textContent = titleMap[sectionId] || "FG Label Management";
+
+  let currentLabel = collectLabelData(session);
+  populateCustomerOptions();
+  resetItemDependentFields();
+  updateLabelPreview(currentLabel);
+
+  $("#customerName")?.addEventListener("change", () => {
+    const customerField = $("#customerName");
+    validateField(customerField, "Please choose a customer.");
+    resetItemDependentFields();
+    if (customerField.value) populateItemsForCustomer(customerField.value);
+    currentLabel = collectLabelData(session);
+    delete currentLabel.qr;
+    updateLabelPreview(currentLabel);
+  });
+  $("#itemName")?.addEventListener("change", () => {
+    validateField($("#itemName"), "Please choose an item.");
+    fillSelectedItemDetails($("#customerName")?.value || "", $("#itemName")?.value || "");
+    currentLabel = collectLabelData(session);
+    delete currentLabel.qr;
+    updateLabelPreview(currentLabel);
+  });
+  $$("#labelForm input").forEach((input) => input.addEventListener("input", () => {
+    currentLabel = collectLabelData(session);
+    updateLabelPreview(currentLabel);
   }));
 
-  // Holds the label currently being edited/generated so preview, print, and cancel stay in sync.
-  let currentLabel = {};
-  const itemCodeInput = $("#itemCode");
-  itemCodeInput?.addEventListener("input", () => { fillFromItemCode(itemCodeInput); currentLabel = collectLabelData(session); updateLabelPreview(currentLabel); });
-  $$("#labelForm input").forEach((input) => input.addEventListener("input", () => { currentLabel = collectLabelData(session); updateLabelPreview(currentLabel); }));
-
-  // Creates the QR payload string used later by stores receipt and dispatch scanning.
   $("#generateQrBtn")?.addEventListener("click", () => {
     const fields = ["#customerName", "#itemName", "#itemCode", "#bpCode", "#quantityPerBox"].map((id) => $(id));
     if (!fields.every((field) => validateField(field, "This field is required."))) return showToast("Please complete label details before generating QR.", "error");
@@ -361,85 +471,62 @@ function handleDashboardPage() {
     showToast("Unique QR code generated for label preview.", "success");
   });
 
-  // Saves the generated label to storage once and opens the browser print flow.
   $("#printLabelBtn")?.addEventListener("click", () => {
     if (!currentLabel.qr) return showToast("Generate QR before printing the label.", "warning");
     const labels = getData("labels");
-    if (!labels.some((entry) => entry.qr === currentLabel.qr)) {
-      labels.unshift(currentLabel);
+    if (!labels.some((entry) => entry.qr === currentLabel.qr || entry.QRCode === currentLabel.qr)) {
+      const currentUser = getCurrentUserDetails();
+      labels.unshift({
+        ...currentLabel,
+        LabelId: Date.now(),
+        QRCode: currentLabel.qr,
+        PartId: getSelectedCustomerItem(currentLabel.customerName, currentLabel.itemName)?.PartId || 0,
+        Quantity: currentLabel.quantity,
+        ManufacturingDate: currentLabel.manufacturingDate,
+        CreatedByUserId: currentUser.userId,
+        CancelledByUserId: null,
+        CancelledDateTime: null,
+        CustomerName: currentLabel.customerName,
+        CreatedDateTime: currentLabel.createdAt,
+        PartName: currentLabel.itemName,
+        PartCode: currentLabel.itemCode,
+        BPCode: currentLabel.bpCode
+      });
       setData("labels", labels);
     }
-    renderReports(); updateDashboardMetrics(); showToast("Label saved and ready for print.", "success"); window.print();
+    showToast("Label saved and ready for print.", "success");
+    window.print();
   });
 
-  // Moves the active label into the cancellation log and resets the form/preview state.
   const cancelLabel = () => {
     if (!currentLabel.qr) return showToast("No active label available to cancel.", "warning");
+    const currentUser = getCurrentUserDetails();
     const cancelled = getData("cancelled");
     cancelled.unshift({ qr: currentLabel.qr, date: todayIso(), reason: "User cancelled label", count: 1 });
     setData("cancelled", cancelled);
-    $("#labelForm")?.reset();
+    setData("labels", getData("labels").map((entry) => entry.qr === currentLabel.qr || entry.QRCode === currentLabel.qr ? { ...entry, CancelledByUserId: currentUser.userId, CancelledDateTime: new Date().toISOString(), status: "cancelled" } : entry));
+    form.reset();
+    populateCustomerOptions();
+    resetItemDependentFields();
     if ($("#checkedBy")) $("#checkedBy").value = session.fullName;
-    if ($("#manufacturingDate")) $("#manufacturingDate").value = todayIso();
+    if ($("#manufacturingDate")) $("#manufacturingDate").valueAsDate = new Date();
     currentLabel = collectLabelData(session);
     updateLabelPreview(currentLabel);
-    renderReports();
     showToast("Label cancelled successfully.", "warning");
   };
+
   $("#cancelLabelBtn")?.addEventListener("click", () => openConfirmModal({ title: "Cancel Label", message: "This label will be marked cancelled and removed from the active print flow.", onConfirm: cancelLabel }));
   $("#cancelPreviewBtn")?.addEventListener("click", () => openConfirmModal({ title: "Cancel Preview", message: "Do you want to cancel this label from the preview screen?", onConfirm: cancelLabel }));
   $("#downloadPdfBtn")?.addEventListener("click", () => showToast("PDF download simulated for frontend demo.", "info"));
   $("#printPreviewBtn")?.addEventListener("click", () => window.print());
-
-  // Stores receipt scan: validates the QR, blocks duplicates, and moves the label into stores.
-  $("#addProductionScanBtn")?.addEventListener("click", () => {
-    const input = $("#productionScanInput");
-    const parsed = parseQrValue(input.value.trim());
-    if (!parsed) return showToast("Invalid QR value. Use the generated label QR format.", "error");
-    const labels = getData("labels");
-    const production = getData("production");
-    if (production.some((entry) => entry.qr === parsed.qr)) return showToast("Duplicate QR detected. This box is already received.", "warning");
-    if (!labels.find((entry) => entry.qr === parsed.qr)) return showToast("QR not found in generated labels. Unchecked parts cannot enter stores.", "error");
-    production.unshift(parsed); setData("production", production);
-    setData("labels", labels.map((entry) => entry.qr === parsed.qr ? { ...entry, status: "stores" } : entry));
-    input.value = ""; renderProductionTable(); renderReports(); updateDashboardMetrics(); showToast("Box received in stores successfully.", "success");
-  });
-  $("#generateExcelBtn")?.addEventListener("click", () => showToast("Excel report generation simulated.", "info"));
-
-  // Dispatch scan: validates vehicle + QR, blocks invalid entries, and builds the delivery note.
-  $("#addDeliveryScanBtn")?.addEventListener("click", () => {
-    const scanInput = $("#deliveryScanInput");
-    const vehicleNumber = $("#vehicleNumber");
-    if (!vehicleNumber.value.trim()) {
-      validateField(vehicleNumber, "Vehicle number is required.");
-      return showToast("Enter vehicle number before loading boxes.", "error");
-    }
-    const parsed = parseQrValue(scanInput.value.trim());
-    if (!parsed) return showToast("Invalid QR scanned for dispatch.", "error");
-    const production = getData("production");
-    const delivery = getData("delivery");
-    if (!production.some((entry) => entry.qr === parsed.qr)) return showToast("Boxes without production entry are not allowed for dispatch.", "error");
-    if (delivery.some((entry) => entry.qr === parsed.qr)) return showToast("This QR code was already loaded earlier. Duplicate dispatch blocked.", "warning");
-    delivery.unshift({ ...parsed, vehicleNumber: vehicleNumber.value.trim().toUpperCase(), supervisorName: session.fullName, status: "loaded" });
-    setData("delivery", delivery);
-    scanInput.value = ""; renderDeliveryTable(); renderReports(); updateDashboardMetrics(); showToast("Box added to delivery note.", "success");
-  });
-  $("#generateDeliveryBtn")?.addEventListener("click", () => showToast("Delivery note generated successfully.", "success"));
-
-  // Initial render keeps dashboard sections populated on first page load.
-  renderProductionTable();
-  renderDeliveryTable();
-  renderReports();
-  updateDashboardMetrics();
-  updateLabelPreview(collectLabelData(session));
 }
 
-// Boots the app after HTML is ready, then activates whichever page handlers match the current page.
 document.addEventListener("DOMContentLoaded", () => {
   initStorage();
   bindPasswordToggles();
   handleLoginPage();
   handleRegisterPage();
   handleDashboardPage();
+  handleCreateLabelPage();
   if (window.lucide?.createIcons) window.lucide.createIcons();
 });

@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body class="app-shell-body">
+<body class="app-shell-body dashboard-page">
   <!-- Dashboard page: single-page operational workspace for label creation, stores receipt, dispatch, reports, and admin tools. -->
   <div class="app-shell">
     <header class="app-header">
@@ -22,8 +22,8 @@
         </div>
       </div>
       <nav class="top-nav">
-        <button class="nav-link active" data-section="dashboardSection"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></button>
-        <button class="nav-link" data-section="createLabelSection" data-role-only="quality"><i data-lucide="tag"></i><span>Create Label</span></button>
+        <button class="nav-link active" data-quality-page="dashboard.html"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></button>
+        <button class="nav-link" data-quality-page="create-label.html" data-role-only="quality"><i data-lucide="tag"></i><span>Create Label</span></button>
         <button class="nav-link" data-section="productionSection" data-role-only="stores"><i data-lucide="scan-line"></i><span>Production Report</span></button>
         <button class="nav-link" data-section="deliverySection" data-role-only="dispatch"><i data-lucide="truck"></i><span>Delivery Note</span></button>
         <button class="nav-link" data-section="reportsSection" data-role-only="manager"><i data-lucide="bar-chart-3"></i><span>Reports</span></button>
@@ -50,36 +50,49 @@
       <main class="content">
         <!-- Summary section showing live operational counts from localStorage. -->
         <section id="dashboardSection" class="app-section active">
-          <div class="metrics-grid">
-            <article class="metric-card">
-              <div class="metric-top"><span class="metric-icon"><i data-lucide="qr-code"></i></span><span>Total Labels Generated</span></div>
-              <strong id="metricLabels">128</strong>
-              <small>Today across all active lines</small>
-            </article>
-            <article class="metric-card">
-              <div class="metric-top"><span class="metric-icon"><i data-lucide="factory"></i></span><span>Pending in Shopfloor</span></div>
-              <strong id="metricPending">24</strong>
-              <small>Generated but not yet received</small>
-            </article>
-            <article class="metric-card">
-              <div class="metric-top"><span class="metric-icon"><i data-lucide="boxes"></i></span><span>Inventory in Stores</span></div>
-              <strong id="metricStores">412</strong>
-              <small>Available FG boxes in stock</small>
-            </article>
-            <article class="metric-card">
-              <div class="metric-top"><span class="metric-icon"><i data-lucide="truck"></i></span><span>Dispatch Completed</span></div>
-              <strong id="metricDispatch">18</strong>
-              <small>Vehicle loads closed today</small>
-            </article>
+          <div class="summary-switcher" role="tablist" aria-label="Dashboard summary view">
+            <button class="summary-tab active" type="button" data-summary-view="today" aria-selected="true">Today</button>
+            <button class="summary-tab" type="button" data-summary-view="overall" aria-selected="false">Overall</button>
+          </div>
+
+          <div class="summary-panel active" data-summary-panel="today">
+            <div class="metrics-grid metrics-grid-half">
+              <article class="metric-card">
+                <div class="metric-top"><span class="metric-icon"><i data-lucide="qr-code"></i></span><span>Total Labels Created Today</span></div>
+                <strong id="metricTodayCreated">0</strong>
+                <small>Created today by the logged-in quality inspector</small>
+              </article>
+              <article class="metric-card">
+                <div class="metric-top"><span class="metric-icon"><i data-lucide="circle-x"></i></span><span>Total Labels Cancelled Today</span></div>
+                <strong id="metricTodayCancelled">0</strong>
+                <small>Cancelled today for this inspector's labels</small>
+              </article>
+            </div>
+          </div>
+
+          <div class="summary-panel" data-summary-panel="overall">
+            <div class="metrics-grid metrics-grid-half">
+              <article class="metric-card">
+                <div class="metric-top"><span class="metric-icon"><i data-lucide="files"></i></span><span>Total Labels Created</span></div>
+                <strong id="metricOverallCreated">0</strong>
+                <small>All-time labels created by the inspector</small>
+              </article>
+              <article class="metric-card">
+                <div class="metric-top"><span class="metric-icon"><i data-lucide="ban"></i></span><span>Total Labels Cancelled</span></div>
+                <strong id="metricOverallCancelled">0</strong>
+                <small>All-time cancelled labels for this inspector</small>
+              </article>
+            </div>
           </div>
           <div class="dashboard-grid dashboard-grid-single">
             <article class="card">
-              <div class="card-head"><div><h3>Workflow Status</h3><p>Track operational bottlenecks in real time</p></div></div>
-              <div class="status-list">
-                <div class="status-row"><span>Labels generated</span><strong>128</strong></div>
-                <div class="status-row"><span>Stores received</span><strong>104</strong></div>
-                <div class="status-row"><span>Cancelled labels</span><strong>6</strong></div>
-                <div class="status-row"><span>Boxes awaiting dispatch</span><strong>52</strong></div>
+              <div class="card-head"><div><h3>Company-wise Label Summary</h3><p>Grouped summary from label records, parts, and customers</p></div></div>
+              <div class="table-card compact">
+                <table>
+                  <thead><tr><th>Company Name</th><th>Labels Created</th><th>Labels Cancelled</th><th>Latest Label Creation Date</th></tr></thead>
+                  <tbody id="companySummaryBody"></tbody>
+                </table>
+                <div class="empty-state" id="companySummaryEmptyState"><div class="empty-illustration"></div><p>No company-wise label data available.</p></div>
               </div>
             </article>
           </div>
@@ -93,25 +106,30 @@
               <form id="labelForm" class="form-grid two-column" novalidate>
                 <label class="field">
                   <span>Customer Name</span>
-                  <input list="customerList" id="customerName" placeholder="Select or type customer" required>
-                  <datalist id="customerList">
-                    <option value="Tata Motors"></option>
-                    <option value="Mahindra Auto"></option>
-                    <option value="Ashok Leyland"></option>
-                  </datalist>
+                  <select id="customerName" name="customer_name" required>
+                    <option value="">Select customer</option>
+                  </select>
+                  <small class="helper-text">Select a customer first to load item details dynamically.</small>
                   <small class="error-text"></small>
                 </label>
-                <label class="field"><span>Item Name</span><input type="text" id="itemName" placeholder="Enter item name" required><small class="error-text"></small></label>
-                <label class="field"><span>Item Code</span><input type="text" id="itemCode" placeholder="Example: FGX12045" maxlength="9" required><small class="error-text"></small></label>
-                <label class="field"><span>BP Code</span><input type="text" id="bpCode" placeholder="Enter BP code" required><small class="error-text"></small></label>
+                <label class="field">
+                  <span>Item Name</span>
+                  <select id="itemName" name="item_name" disabled required>
+                    <option value="">Select item</option>
+                  </select>
+                  <small class="helper-text">Items will load based on the selected customer.</small>
+                  <small class="error-text"></small>
+                </label>
+                <label class="field"><span>Item Code</span><input type="text" id="itemCode" name="item_code" placeholder="Auto-filled from item" maxlength="20" readonly disabled required><small class="error-text"></small></label>
+                <label class="field"><span>BP Code</span><input type="text" id="bpCode" name="bp_code" placeholder="Auto-filled from item" readonly disabled required><small class="error-text"></small></label>
                 <label class="field">
                   <span>Quantity per Box</span>
-                  <input type="number" id="quantityPerBox" placeholder="Auto-filled from master" required>
-                  <small class="helper-text">Pack size auto-populates when item code matches master data.</small>
+                  <input type="number" id="quantityPerBox" name="quantity_per_box" placeholder="Auto-filled from standard pack size" readonly disabled required>
+                  <small class="helper-text">Standard pack size is filled automatically from the selected item.</small>
                   <small class="error-text"></small>
                 </label>
-                <label class="field"><span>Checked By</span><input type="text" id="checkedBy" readonly></label>
-                <label class="field"><span>Date of Manufacturing</span><input type="date" id="manufacturingDate" readonly></label>
+                <label class="field"><span>Checked By</span><input type="text" id="checkedBy" name="checked_by" readonly></label>
+                <label class="field"><span>Date of Manufacturing</span><input type="date" id="manufacturingDate" name="manufacturing_date" readonly></label>
                 <div class="field full-span">
                   <div class="button-row">
                     <button type="button" class="btn btn-primary" id="generateQrBtn">Generate QR Code</button>
